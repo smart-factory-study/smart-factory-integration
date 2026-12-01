@@ -1,6 +1,6 @@
 """Shared CONVENTIONS의 timestamp 형식 (UTC, ISO 8601, `Z`, 밀리초 3자리 고정).
 
-기준: Shared `cb6dc3cc6900e9f129b2a06688c5e5e5f75fd0b8` docs/CONVENTIONS.md Timestamp 절.
+기준: Shared `f33817571b377dfeeb843d5d5dc49f5f4a55b3ea` docs/CONVENTIONS.md Timestamp 절.
 timestamp끼리의 비교는 문자열이 아니라 parse_ms 값으로 한다 (docs/spec/06-verification.md).
 """
 

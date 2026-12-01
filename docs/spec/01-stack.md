@@ -13,7 +13,7 @@
 | `db` | `timescale/timescaledb:2.30.1-pg17` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`(4절) | DDL 한 파일(4절). 데이터는 이미지의 익명 볼륨 | 없음 | healthcheck `pg_isready -h 127.0.0.1` | operations A-08 |
 | `factory-simulator` | `factory-simulator:${FACTORY_SIMULATOR_REV}` | `MQTT_URL=mqtt://mosquitto:1883`, `IMAGE_ROOT=/data` | `image-storage:/data`(쓰기) | `127.0.0.1:${FSIM_HOST_PORT:-8000}:8000` | 이미지 HEALTHCHECK(`/healthz`) | simulator A-17, 09-runtime |
 | `predictive-maintenance` | `predictive-maintenance:${PREDICTIVE_MAINTENANCE_REV}` | `MQTT_URL=mqtt://mosquitto:1883` | 없음 | 없음 | 이미지 HEALTHCHECK(`python -m pdm.healthcheck`) | PdM A-06 |
-| `vision-inspection` | `vision-inspection:${VISION_INSPECTION_REV}` | `MQTT_URL=mqtt://mosquitto:1883`, `IMAGE_ROOT=/data` | `image-storage:/data:ro` | 없음 | 이미지 HEALTHCHECK(연결 파일) | vision V-04·V-05, 조율 C-16 |
+| `vision-inspection` | `vision-inspection:${VISION_INSPECTION_REV}` | `MQTT_URL=mqtt://mosquitto:1883`, `IMAGE_ROOT=/data`, `VISION_MODEL_PATH=/models/best.pt`, `VISION_OPENVINO_PATH=/models/best_int8_openvino_model`, `YOLO_CONFIG_DIR=/tmp/ultralytics` | `image-storage:/data`(`gradcam/` 쓰기), 가중치 두 개 읽기 전용 bind(아래) | 없음 | 이미지 HEALTHCHECK(연결 파일) | vision V-04·V-05, 조율 C-16 |
 | `factory-operations` | `factory-operations:${FACTORY_OPERATIONS_REV}` | `MQTT_URL=mqtt://mosquitto:1883`, `DATABASE_URL`(4절), `IMAGE_ROOT=/data` | `image-storage:/data:ro` | `127.0.0.1:${FOPS_HOST_PORT:-8080}:8080` | 이미지 HEALTHCHECK(`/healthz`), 준비 `/readyz` | operations A-09 |
 
 - 모든 서비스는 root로 실행하고(각 Component 기본값) `restart` 정책을 두지 않는다(기본 `"no"`). 실패는 드러나게 둔다(PdM A-06 권장).
@@ -94,9 +94,10 @@ volumes:
   image-storage: {}
 ```
 
-- vision-inspection은 build 인자가 없다(vision V-05 "인자 없음"). 이미지 태그만 commit을 쓴다.
+- vision-inspection은 build 인자 `INSTALL_YOLO=1`, `INSTALL_OPENVINO=1`로 모델 판정 의존성을 넣는다(Shared ISSUE-41b0b91f, 계약 f338175). 이미지 태그는 commit을 쓴다.
+- Vision 가중치는 저장소에 넣지 않는다. PyTorch 체크포인트(Grad-CAM)와 OpenVINO INT8 폴더(검출)를 읽기 전용 bind로 준다. 경로는 `.env`의 `VISION_WEIGHTS`·`VISION_OPENVINO_MODEL`, 없으면 `.work/models/best.pt`·`.work/models/best_int8_openvino_model`이다. `create_host_path: false`라 파일이 없으면 기동이 실패한다.
 - `${VAR:?…}`는 변수가 없으면 compose 명령을 실패시킨다. `.work/composition.env` 없이 스택을 띄우지 못하게 하기 위해서다. 2026-09-27 이 맥(Compose v2.38.1)에서 빌드 context 폴더가 없어도 변수만 있으면 `docker compose config -q`가 통과하는 것을 확인했다(정적 검사가 이 성질을 쓴다, `02-composition.md` 7절).
-- Image Storage는 Docker named volume `image-storage` 하나다. 호스트 폴더 bind mount를 쓰지 않는다(CONVENTIONS, simulator A-17). 쓰기는 simulator만 한다.
+- Image Storage는 Docker named volume `image-storage` 하나다. 호스트 폴더 bind mount를 쓰지 않는다(CONVENTIONS, simulator A-17). 쓰기는 simulator(`products/`, `ground_truth/`)와 vision-inspection(`gradcam/`만)이 한다(Shared INTERFACES Image Reference).
 
 ## 3. Mosquitto 설정
 

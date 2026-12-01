@@ -1,0 +1,882 @@
+{
+  "schema_version": 1,
+  "run_id": "20261201T060425Z",
+  "mode": "full",
+  "started_at": "2026-12-01T06:04:25.892Z",
+  "finished_at": "2026-12-01T06:12:15.157Z",
+  "integration_commit": "6c499542b7a690c0b159ee4b6ef73e7ace41934c",
+  "integration_dirty": false,
+  "contract_ref": "f33817571b377dfeeb843d5d5dc49f5f4a55b3ea",
+  "composition": {
+    "shared_contract": {
+      "repository": "smart-factory-study/smart-factory-shared-repository",
+      "revision": "f33817571b377dfeeb843d5d5dc49f5f4a55b3ea"
+    },
+    "components": [
+      {
+        "name": "factory-simulator",
+        "repository": "smart-factory-study/smart-factory-simulator",
+        "revision": "9357f752a62ac0b0d9753a0090bac8339d5f543e"
+      },
+      {
+        "name": "predictive-maintenance",
+        "repository": "smart-factory-study/smart-factory-pdm",
+        "revision": "6d11b6f3f2e723b4fe5ccac9cca778bdf16767f0"
+      },
+      {
+        "name": "vision-inspection",
+        "repository": "smart-factory-study/smart-factory-vision-inspection",
+        "revision": "817e204254c865eaec9a8fcc09dc72434c2bf79a"
+      },
+      {
+        "name": "factory-operations",
+        "repository": "smart-factory-study/smart-factory-operations",
+        "revision": "e71b62f150daa54384338c754e28102b5cd10d5a"
+      }
+    ]
+  },
+  "environment": {
+    "host": "AMD64",
+    "os": "Windows 11",
+    "python": "3.12.4",
+    "docker": "29.5.2",
+    "compose": "v5.1.3",
+    "docker_ncpu": 16,
+    "docker_mem_bytes": 8095080448,
+    "stats": {
+      "db": {
+        "cpu_percent": 7.08,
+        "mem_bytes": 167562445
+      },
+      "factory-operations": {
+        "cpu_percent": 13.18,
+        "mem_bytes": 109471334
+      },
+      "factory-simulator": {
+        "cpu_percent": 3.84,
+        "mem_bytes": 50436506
+      },
+      "mosquitto": {
+        "cpu_percent": 0.57,
+        "mem_bytes": 2670723
+      },
+      "predictive-maintenance": {
+        "cpu_percent": 3.97,
+        "mem_bytes": 30377247
+      },
+      "vision-inspection": {
+        "cpu_percent": 0.01,
+        "mem_bytes": 415236096
+      }
+    }
+  },
+  "images": {
+    "db": {
+      "image": "timescale/timescaledb:2.30.1-pg17",
+      "id": "sha256:c79fa5891443d1cdf6de5258d4c2bdb8cde29052c45df2062b13d351e0202005"
+    },
+    "factory-operations": {
+      "image": "factory-operations:e71b62f150daa54384338c754e28102b5cd10d5a",
+      "id": "sha256:79010feba3ce10ec5cca61c915da1b5a430128e1b7f3524633f54df099290761"
+    },
+    "factory-simulator": {
+      "image": "factory-simulator:9357f752a62ac0b0d9753a0090bac8339d5f543e",
+      "id": "sha256:d45ce4007fc9a71c79a52046c74d801edb7bcd5f87037d53ffc88bd9344837af"
+    },
+    "mosquitto": {
+      "image": "eclipse-mosquitto:2.1.2-alpine",
+      "id": "sha256:75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98"
+    },
+    "predictive-maintenance": {
+      "image": "predictive-maintenance:6d11b6f3f2e723b4fe5ccac9cca778bdf16767f0",
+      "id": "sha256:964c5718ea8ef5233d335116acd83a0073aadb3778b16c28912d0dc200ce2470"
+    },
+    "vision-inspection": {
+      "image": "vision-inspection:817e204254c865eaec9a8fcc09dc72434c2bf79a",
+      "id": "sha256:6a25290130e0d9bd5b3b288782deaaac6660daa8b647421ac3ece7687a33ca6f"
+    }
+  },
+  "infra": {
+    "mosquitto": "eclipse-mosquitto@sha256:75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98",
+    "db": "timescale/timescaledb@sha256:c79fa5891443d1cdf6de5258d4c2bdb8cde29052c45df2062b13d351e0202005"
+  },
+  "build_seconds": 5.2,
+  "phases": [
+    {
+      "name": "A",
+      "start_wall": "2026-12-01T06:04:58.018Z",
+      "end_wall": "2026-12-01T06:05:18.579Z",
+      "fault_levels": [
+        0
+      ]
+    },
+    {
+      "name": "B",
+      "start_wall": "2026-12-01T06:05:18.579Z",
+      "end_wall": "2026-12-01T06:06:00.211Z",
+      "fault_levels": [
+        6
+      ]
+    },
+    {
+      "name": "C",
+      "start_wall": "2026-12-01T06:06:00.211Z",
+      "end_wall": "2026-12-01T06:06:04.589Z",
+      "fault_levels": [
+        10
+      ]
+    },
+    {
+      "name": "D",
+      "start_wall": "2026-12-01T06:06:04.589Z",
+      "end_wall": "2026-12-01T06:06:06.127Z",
+      "fault_levels": [
+        0
+      ]
+    },
+    {
+      "name": "E",
+      "start_wall": "2026-12-01T06:06:06.127Z",
+      "end_wall": "2026-12-01T06:11:07.647Z",
+      "fault_levels": [
+        0,
+        3,
+        6
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "R-1",
+      "name": "fetch and build",
+      "passed": true,
+      "detail": "fetched and built 4 images in 5.2 s",
+      "measured": {
+        "build_seconds": 5.2
+      }
+    },
+    {
+      "id": "R-2",
+      "name": "stack up --wait",
+      "passed": true,
+      "detail": "all services healthy in 14.0 s",
+      "measured": {
+        "up_seconds": 14.0
+      }
+    },
+    {
+      "id": "R-3",
+      "name": "operations ready",
+      "passed": true,
+      "detail": "/readyz 200",
+      "measured": {}
+    },
+    {
+      "id": "R-4",
+      "name": "operations commit",
+      "passed": true,
+      "detail": "/healthz commit e71b62f150daa54384338c754e28102b5cd10d5a",
+      "measured": {}
+    },
+    {
+      "id": "R-5",
+      "name": "stable state",
+      "passed": true,
+      "detail": "stable after 0.5 s",
+      "measured": {}
+    },
+    {
+      "id": "R-6",
+      "name": "running images",
+      "passed": true,
+      "detail": "4 components run their composition images",
+      "measured": {}
+    },
+    {
+      "id": "R-7",
+      "name": "observer connection",
+      "passed": true,
+      "detail": "connected for the whole run",
+      "measured": {
+        "disconnects": 0
+      }
+    },
+    {
+      "id": "E1.1",
+      "name": "sensor vibration count",
+      "passed": true,
+      "detail": "200 chunks (need 190..210), seq gaps 0 (max 2)",
+      "measured": {
+        "count": 200,
+        "seq_gaps": 0
+      }
+    },
+    {
+      "id": "E1.2",
+      "name": "PdM Result count and timing",
+      "passed": true,
+      "detail": "40 PdM Results, all NORMAL",
+      "measured": {
+        "count": 40
+      }
+    },
+    {
+      "id": "E1.3",
+      "name": "PdM Spectrum count",
+      "passed": true,
+      "detail": "20 PdM Spectrum (need 18..22)",
+      "measured": {
+        "count": 20
+      }
+    },
+    {
+      "id": "E1.4",
+      "name": "DB sensor_chunk",
+      "passed": true,
+      "detail": "196 rows",
+      "measured": {
+        "rows": 196,
+        "observer_only": 4,
+        "db_only": 0
+      }
+    },
+    {
+      "id": "E1.5",
+      "name": "DB equipment_state",
+      "passed": true,
+      "detail": "40 rows match",
+      "measured": {
+        "results": 40
+      }
+    },
+    {
+      "id": "E2.1",
+      "name": "fault level 6 applied",
+      "passed": true,
+      "detail": "Line Status #297 fault_level 6 after 0.000 s",
+      "measured": {
+        "delay_s": 0.0
+      }
+    },
+    {
+      "id": "E2.2",
+      "name": "fake renderer 20 products",
+      "passed": true,
+      "detail": "exit 0, 20 product_ids (need 20), 38.4 s (limit 90 s)",
+      "measured": {
+        "products": 20,
+        "elapsed_s": 38.438
+      }
+    },
+    {
+      "id": "E2.3",
+      "name": "Product Created for each product",
+      "passed": true,
+      "detail": "20 Product Created",
+      "measured": {
+        "received": 20,
+        "missing": 0,
+        "extra": 0
+      }
+    },
+    {
+      "id": "E2.4",
+      "name": "Vision Result within 2 s",
+      "passed": true,
+      "detail": "170 products, all within 2.0 s",
+      "measured": {
+        "products": 170,
+        "p50_s": 0.11,
+        "max_s": 0.141
+      }
+    },
+    {
+      "id": "E2.5",
+      "name": "Vision Result model judgement",
+      "passed": true,
+      "detail": "20 judged by YOLOV8",
+      "measured": {
+        "defects": 0,
+        "ground_truth_agree": 17
+      }
+    },
+    {
+      "id": "E2.6",
+      "name": "DB product and inspection",
+      "passed": true,
+      "detail": "20 products recorded",
+      "measured": {
+        "product_rows": 20,
+        "inspection_rows": 20
+      }
+    },
+    {
+      "id": "E2.7",
+      "name": "WARNING alarm",
+      "passed": true,
+      "detail": "Alarm 32a3e90d-f522-48c2-a293-1af2dae34bb0 WARNING after 0.046 s",
+      "measured": {
+        "delay_s": 0.046,
+        "previous_state": "CAUTION"
+      }
+    },
+    {
+      "id": "E2.8",
+      "name": "DB alarm WARNING",
+      "passed": true,
+      "detail": "alarm row 32a3e90d-f522-48c2-a293-1af2dae34bb0: WARNING",
+      "measured": {}
+    },
+    {
+      "id": "E3.1",
+      "name": "fault level 10 applied",
+      "passed": true,
+      "detail": "Line Status #922 fault_level 10 after 0.000 s",
+      "measured": {
+        "delay_s": 0.0
+      }
+    },
+    {
+      "id": "E3.2",
+      "name": "CRITICAL PdM Result",
+      "passed": true,
+      "detail": "CRITICAL PdM Result 2026-12-01T06:06:00.962Z after 0.735 s",
+      "measured": {
+        "delay_s": 0.735
+      }
+    },
+    {
+      "id": "E3.3",
+      "name": "CRITICAL alarm",
+      "passed": true,
+      "detail": "Alarm 5fab8597-fba2-40f9-864a-4f071400f162 CRITICAL after 0.000 s",
+      "measured": {
+        "delay_s": 0.0,
+        "previous_state": "WARNING"
+      }
+    },
+    {
+      "id": "E3.4",
+      "name": "interlock STOP",
+      "passed": true,
+      "detail": "STOP fb721785-f7b1-4f99-8b54-3729f682b871 after 0.000 s",
+      "measured": {
+        "delay_s": 0.0
+      }
+    },
+    {
+      "id": "E3.5",
+      "name": "line stopped by the STOP",
+      "passed": true,
+      "detail": "Line Status #937 STOPPED after 0.062 s",
+      "measured": {
+        "delay_s": 0.062
+      }
+    },
+    {
+      "id": "E3.6",
+      "name": "no PdM output while stopped",
+      "passed": true,
+      "detail": "no PdM output with window_start >= 2026-12-01T06:06:00.961Z",
+      "measured": {
+        "published": 0
+      }
+    },
+    {
+      "id": "E3.7",
+      "name": "DB control STOP and alarm CRITICAL",
+      "passed": true,
+      "detail": "control STOP and alarm CRITICAL recorded",
+      "measured": {}
+    },
+    {
+      "id": "E3.8",
+      "name": "fault level 0 and operator START",
+      "passed": true,
+      "detail": "fault level 0 applied; START accepted as c8b0d82e-6097-4fab-a2c6-4f5c857fea05",
+      "measured": {
+        "ls_delay_s": 0.0,
+        "post_s": 0.0
+      }
+    },
+    {
+      "id": "E3.9",
+      "name": "Conveyor Control START",
+      "passed": true,
+      "detail": "START c8b0d82e-6097-4fab-a2c6-4f5c857fea05 after 0.000 s",
+      "measured": {
+        "delay_s": 0.0
+      }
+    },
+    {
+      "id": "E3.10",
+      "name": "line running by the START",
+      "passed": true,
+      "detail": "Line Status #981 RUNNING after 0.047 s",
+      "measured": {
+        "delay_s": 0.047
+      }
+    },
+    {
+      "id": "E3.11",
+      "name": "first PdM Result after restart",
+      "passed": true,
+      "detail": "first restart result 2026-12-01T06:06:05.762Z NORMAL",
+      "measured": {
+        "delay_s": 1.046,
+        "late_results": 0
+      }
+    },
+    {
+      "id": "E3.12",
+      "name": "no alarm and no stopped-window PdM Result",
+      "passed": true,
+      "detail": "no alarm, no stopped-window result",
+      "measured": {}
+    },
+    {
+      "id": "E3.13",
+      "name": "DB control START",
+      "passed": true,
+      "detail": "control START recorded",
+      "measured": {}
+    },
+    {
+      "id": "EE.1",
+      "name": "fault level 3 applied",
+      "passed": true,
+      "detail": "Line Status #2500 fault_level 3 after 0.000 s",
+      "measured": {
+        "delay_s": 0.0
+      }
+    },
+    {
+      "id": "EE.2",
+      "name": "fault level 6 applied",
+      "passed": true,
+      "detail": "Line Status #4002 fault_level 6 after 0.016 s",
+      "measured": {
+        "delay_s": 0.016
+      }
+    },
+    {
+      "id": "EE.3",
+      "name": "fake renderer 150 products",
+      "passed": true,
+      "detail": "exit 0, 150 product_ids (need 150), 298.4 s (limit 330 s)",
+      "measured": {
+        "products": 150,
+        "elapsed_s": 298.36
+      }
+    },
+    {
+      "id": "EE.4",
+      "name": "no CRITICAL in phase E",
+      "passed": true,
+      "detail": "no CRITICAL result and no conveyor command",
+      "measured": {
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-01",
+      "name": "topic names",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-02",
+      "name": "encoding and schema_version",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-03",
+      "name": "fields, types and enums",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-04",
+      "name": "timestamp format",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-05",
+      "name": "identifiers",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-06",
+      "name": "value relations within an interface",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-07",
+      "name": "preservation and correspondence across interfaces",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-08",
+      "name": "no ground truth fields",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-09",
+      "name": "image reference paths",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-10",
+      "name": "image and ground truth records",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "products": 170,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-11",
+      "name": "conveyor control result",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "commands": 2,
+        "max_delay_s": 0.062,
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-12",
+      "name": "runtime definition",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "violations": 0
+      }
+    },
+    {
+      "id": "K-13",
+      "name": "QoS and retain",
+      "passed": true,
+      "detail": "ok",
+      "measured": {
+        "messages": 5530,
+        "retained": 1,
+        "violations": 0
+      }
+    },
+    {
+      "id": "P-1",
+      "name": "PdM inference 100 ms",
+      "passed": true,
+      "detail": "max 24.790 ms over 872 results",
+      "measured": {
+        "report": {
+          "count": 872,
+          "p50_ms": 6.911,
+          "p95_ms": 13.932,
+          "max_ms": 24.79,
+          "over_100ms": 0,
+          "rc_nonzero": 0
+        },
+        "observed_results": 732,
+        "segment_e": {
+          "from": "2026-12-01T06:06:06.442Z",
+          "to": "2026-12-01T06:11:06.428Z",
+          "results": 600,
+          "expected": 599,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "id": "P-2",
+      "name": "PdM F1 0.80",
+      "passed": true,
+      "detail": "F1 1.0, model_version v1",
+      "measured": {
+        "path": ".work\\src\\predictive-maintenance\\models\\v1\\report\\metrics.json",
+        "commit": "6d11b6f3f2e723b4fe5ccac9cca778bdf16767f0",
+        "binary": {
+          "tp": 1434,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1195,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "macro_f1": 1.0,
+        "test_dataset": {
+          "seed": 20260929,
+          "manifest_sha256": "23449ae2ac8835f8c91f6a817da23041ad148dbb42e9a589903ba56fed1c8e68",
+          "windows": 2629
+        },
+        "model_version": "v1",
+        "observed_model_versions": [
+          "v1"
+        ]
+      }
+    },
+    {
+      "id": "P-3",
+      "name": "dashboard update 5 s",
+      "passed": true,
+      "detail": "max D 3.544 s over 4971 events, r_max 0.141 s",
+      "measured": {
+        "snapshots": 1844,
+        "r_max_s": 0.141,
+        "events": 4971,
+        "unreflected": 0,
+        "by_kind": {
+          "line_fault_level": {
+            "count": 5,
+            "p50_s": 1.45,
+            "p95_s": 1.481,
+            "max_s": 1.481
+          },
+          "pdm_result": {
+            "count": 730,
+            "p50_s": 1.451,
+            "p95_s": 1.545,
+            "max_s": 1.622
+          },
+          "pdm_spectrum": {
+            "count": 365,
+            "p50_s": 1.451,
+            "p95_s": 1.545,
+            "max_s": 1.607
+          },
+          "sensor_vibration": {
+            "count": 3696,
+            "p50_s": 1.45,
+            "p95_s": 1.544,
+            "max_s": 1.638
+          },
+          "vision_result": {
+            "count": 170,
+            "p50_s": 2.388,
+            "p95_s": 3.294,
+            "max_s": 3.544
+          },
+          "alarm_event": {
+            "count": 3,
+            "p50_s": 3.059,
+            "p95_s": 3.373,
+            "max_s": 3.373
+          },
+          "command_result": {
+            "count": 2,
+            "p50_s": 2.997,
+            "p95_s": 3.325,
+            "max_s": 3.325
+          }
+        },
+        "worst": [
+          {
+            "label": "vision P-00000059",
+            "d_s": 3.544
+          },
+          {
+            "label": "vision P-00000100",
+            "d_s": 3.512
+          },
+          {
+            "label": "vision P-00000130",
+            "d_s": 3.481
+          }
+        ],
+        "max_d_s": 3.544
+      }
+    }
+  ],
+  "metrics": {
+    "P-1": {
+      "report": {
+        "count": 872,
+        "p50_ms": 6.911,
+        "p95_ms": 13.932,
+        "max_ms": 24.79,
+        "over_100ms": 0,
+        "rc_nonzero": 0
+      },
+      "observed_results": 732,
+      "segment_e": {
+        "from": "2026-12-01T06:06:06.442Z",
+        "to": "2026-12-01T06:11:06.428Z",
+        "results": 600,
+        "expected": 599,
+        "missing": 0
+      }
+    },
+    "P-2": {
+      "path": ".work\\src\\predictive-maintenance\\models\\v1\\report\\metrics.json",
+      "commit": "6d11b6f3f2e723b4fe5ccac9cca778bdf16767f0",
+      "binary": {
+        "tp": 1434,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1195,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "macro_f1": 1.0,
+      "test_dataset": {
+        "seed": 20260929,
+        "manifest_sha256": "23449ae2ac8835f8c91f6a817da23041ad148dbb42e9a589903ba56fed1c8e68",
+        "windows": 2629
+      },
+      "model_version": "v1",
+      "observed_model_versions": [
+        "v1"
+      ]
+    },
+    "P-3": {
+      "snapshots": 1844,
+      "r_max_s": 0.141,
+      "events": 4971,
+      "unreflected": 0,
+      "by_kind": {
+        "line_fault_level": {
+          "count": 5,
+          "p50_s": 1.45,
+          "p95_s": 1.481,
+          "max_s": 1.481
+        },
+        "pdm_result": {
+          "count": 730,
+          "p50_s": 1.451,
+          "p95_s": 1.545,
+          "max_s": 1.622
+        },
+        "pdm_spectrum": {
+          "count": 365,
+          "p50_s": 1.451,
+          "p95_s": 1.545,
+          "max_s": 1.607
+        },
+        "sensor_vibration": {
+          "count": 3696,
+          "p50_s": 1.45,
+          "p95_s": 1.544,
+          "max_s": 1.638
+        },
+        "vision_result": {
+          "count": 170,
+          "p50_s": 2.388,
+          "p95_s": 3.294,
+          "max_s": 3.544
+        },
+        "alarm_event": {
+          "count": 3,
+          "p50_s": 3.059,
+          "p95_s": 3.373,
+          "max_s": 3.373
+        },
+        "command_result": {
+          "count": 2,
+          "p50_s": 2.997,
+          "p95_s": 3.325,
+          "max_s": 3.325
+        }
+      },
+      "worst": [
+        {
+          "label": "vision P-00000059",
+          "d_s": 3.544
+        },
+        {
+          "label": "vision P-00000100",
+          "d_s": 3.512
+        },
+        {
+          "label": "vision P-00000130",
+          "d_s": 3.481
+        }
+      ],
+      "max_d_s": 3.544
+    },
+    "P-4": {
+      "pdm_integration": {
+        "count": 603,
+        "p50_ms": 15.0,
+        "p95_ms": 16.0,
+        "max_ms": 47.0
+      },
+      "vision": {
+        "count": 170,
+        "p50_ms": 140.0,
+        "p95_ms": 203.0,
+        "max_ms": 250.0
+      },
+      "interlock_critical_to_stop": {
+        "count": 1,
+        "p50_ms": 0.0,
+        "p95_ms": 0.0,
+        "max_ms": 0.0
+      },
+      "interlock_stop_to_stopped": {
+        "count": 1,
+        "p50_ms": 62.0,
+        "p95_ms": 62.0,
+        "max_ms": 62.0
+      }
+    },
+    "observer": {
+      "summarized": 4743,
+      "summarize_max_ms": 7.026
+    }
+  },
+  "warnings": [
+    "K-07: 1 PdM Result(s) not judged against Sensor Vibration because of observer gaps: motor01 2026-12-01T06:04:57.962Z (observer did not receive chunk 2026-12-01T06:04:56.962Z)",
+    "observer callback sensor check max 7.026 ms (> 1 ms, spec 03 6절)"
+  ],
+  "aborted": null,
+  "result": "pass"
+}

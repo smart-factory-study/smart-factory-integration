@@ -1,6 +1,6 @@
 """Shared 계약 준수 검사 K-01~K-13 (docs/spec/04-contract.md).
 
-기준: Shared `cb6dc3cc6900e9f129b2a06688c5e5e5f75fd0b8` docs/INTERFACES.md, docs/CONVENTIONS.md.
+기준: Shared `f33817571b377dfeeb843d5d5dc49f5f4a55b3ea` docs/INTERFACES.md, docs/CONVENTIONS.md.
 CONTRACT_REF는 SHARED_CONFIG.json의 contract_ref와 같아야 한다(make static S-1).
 
 판정 함수는 관찰기 기록(observer.Msg 목록)과 조회 결과만 받는 순수 함수다. 각 검사의 결과는
@@ -15,7 +15,8 @@ import re
 from sf_integration import jpeg, timefmt
 from sf_integration.report import Check
 
-CONTRACT_REF = "cb6dc3cc6900e9f129b2a06688c5e5e5f75fd0b8"
+CONTRACT_REF = "f33817571b377dfeeb843d5d5dc49f5f4a55b3ea"
+JUDGEMENT_SOURCE = "YOLOV8"  # Shared INTERFACES Vision Result. 통합 구성은 모델 판정만 쓴다
 
 SENSOR_ID_RE = re.compile(r"[a-z][a-z0-9_]{0,31}")
 PRODUCT_ID_RE = re.compile(r"P-[0-9]{8}")
@@ -371,20 +372,23 @@ def _vision_result(p, d, topic):
     if "gradcam_path" in d and not (d["gradcam_path"] is None or isinstance(d["gradcam_path"], str)):
         p.add("K-03", "gradcam_path must be null or a string, got %r" % _short(d["gradcam_path"]))
     _optional_str(p, d, "judgement_source")
-    # K-06 (현재 범위, Shared ARCHITECTURE 4.3)
+    # K-06 (모델 판정, Shared ARCHITECTURE 4.3. 통합 구성은 하위 호환 pass-through를 쓰지 않는다)
     if d.get("defect") is False and d.get("defect_type") is not None:
         p.add("K-06", "defect is false but defect_type is %r" % d["defect_type"])
     if d.get("defect") is True and "defect_type" in d and d["defect_type"] is None:
         p.add("K-06", "defect is true but defect_type is null")
     for k in ("confidence", "bbox"):
-        if d.get(k) is not None:
-            p.add("K-06", "%s must be null in the current scope, got %r" % (k, _short(d[k])))
-    if "judgement_source" in d and d["judgement_source"] != "PASS_THROUGH":
-        p.add("K-06", "judgement_source must be PASS_THROUGH in the current scope, got %r" % _short(d["judgement_source"]))
+        if d.get("defect") is True and k in d and d[k] is None:
+            p.add("K-06", "defect is true but %s is null" % k)
+        if d.get("defect") is False and d.get(k) is not None:
+            p.add("K-06", "defect is false but %s is %r" % (k, _short(d[k])))
+    if "judgement_source" in d and d["judgement_source"] != JUDGEMENT_SOURCE:
+        p.add("K-06", "judgement_source must be %s, got %r" % (JUDGEMENT_SOURCE, _short(d["judgement_source"])))
     # K-09
     _image_path(p, d)
-    if d.get("gradcam_path") is not None:
-        p.add("K-09", "gradcam_path must be null in the current scope, got %r" % _short(d["gradcam_path"]))
+    g, pid = d.get("gradcam_path"), d.get("product_id")
+    if isinstance(g, str) and isinstance(pid, str) and g != "gradcam/%s.jpg" % pid:
+        p.add("K-09", "gradcam_path %r is not gradcam/%s.jpg" % (g, pid))
 
 
 def _alarm_event(p, d, topic):

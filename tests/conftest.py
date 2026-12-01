@@ -1,6 +1,6 @@
 """공용 fixture 로더와 Shared 예시 fixture 생성 함수 (docs/spec/04-contract.md 8절).
 
-tests/fixtures/shared/*.json은 Shared cb6dc3cc6900e9f129b2a06688c5e5e5f75fd0b8 docs/INTERFACES.md의
+tests/fixtures/shared/*.json은 Shared f33817571b377dfeeb843d5d5dc49f5f4a55b3ea docs/INTERFACES.md의
 예시 Payload다. 여섯 개는 원문 그대로이고, Sensor Vibration과 PdM Spectrum은 원문 배열에 설명 문자열
 ("… 1000개", "… 501개")이 있어 그대로 쓸 수 없으므로 원문의 스칼라 필드와 원문의 첫 두 원소 뒤에
 seed 고정 난수(random.Random, 소수 4자리, Spectrum은 0 이상)를 이어 붙인 배열로 만든다.
@@ -90,7 +90,7 @@ def _pdm_spectrum():
 
 
 def shared_examples():
-    """Shared cb6dc3c INTERFACES의 예시 여덟 개 (이름 → Payload dict)."""
+    """Shared f338175 INTERFACES의 예시 여덟 개 (이름 → Payload dict)."""
     return {
         "sensor_vibration": _sensor_vibration(),
         "product_created": {
@@ -116,11 +116,11 @@ def shared_examples():
             "timestamp": "2026-09-25T05:20:13.425Z",
             "defect": True,
             "defect_type": "scratch",
-            "confidence": None,
-            "bbox": None,
+            "confidence": 0.8796,
+            "bbox": [312, 228, 372, 363],
             "image_path": "products/P-00000113.jpg",
-            "gradcam_path": None,
-            "judgement_source": "PASS_THROUGH",
+            "gradcam_path": "gradcam/P-00000113.jpg",
+            "judgement_source": "YOLOV8",
         },
         "alarm_event": {
             "schema_version": 1,
@@ -165,7 +165,7 @@ def shared_examples():
 
 
 def shared_rejects():
-    """Shared cb6dc3c INTERFACES의 거부 예시 (파일 이름 → (Interface 이름, Payload, 걸려야 할 K))."""
+    """Shared f338175 INTERFACES의 거부 예시 (파일 이름 → (Interface 이름, Payload, 걸려야 할 K))."""
     ex = shared_examples()
     spec_no_env_z = dict(ex["pdm_spectrum"])
     del spec_no_env_z["envelope_z"]

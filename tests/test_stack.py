@@ -98,11 +98,12 @@ def test_fetch_commands(tmp_path):
         ["git", "-C", d, "rev-parse", "HEAD"],
         ["git", "-C", d, "merge-base", "--is-ancestor", REV, "origin/main"],
     ]
-    # 두 번째는 clone 대신 fetch(같은 credential helper 인자)
+    # 두 번째는 clone 대신 origin을 조합의 repository로 맞추고 fetch(같은 credential helper 인자)
     run.calls.clear()
-    stack.fetch_component(tmp_path, "factory-simulator", "o/sim", REV, run=run)
-    assert run.calls[0] == HELPER + ["-C", d, "fetch", "--quiet", "origin"]
-    assert run.calls[1:] == [
+    stack.fetch_component(tmp_path, "factory-simulator", "o/sim2", REV, run=run)
+    assert run.calls[0] == ["git", "-C", d, "remote", "set-url", "origin", "https://github.com/o/sim2.git"]
+    assert run.calls[1] == HELPER + ["-C", d, "fetch", "--quiet", "origin"]
+    assert run.calls[2:] == [
         ["git", "-C", d, "checkout", "--quiet", "--force", "--detach", REV],
         ["git", "-C", d, "clean", "-ffdxq"],
         ["git", "-C", d, "rev-parse", "HEAD"],

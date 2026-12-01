@@ -14,10 +14,10 @@ SHARED_CONFIG = Path("SHARED_CONFIG.json")
 
 # (name, repository, compose 변수) — Shared 19절 이름, 순서가 R-1의 순서다.
 COMPONENTS = (
-    ("factory-simulator", "dltndn-personal-project/smart-factory-simulator", "FACTORY_SIMULATOR_REV"),
-    ("predictive-maintenance", "dltndn-personal-project/smart-factory-pdm", "PREDICTIVE_MAINTENANCE_REV"),
-    ("vision-inspection", "dltndn-personal-project/smart-factory-vision-inspection", "VISION_INSPECTION_REV"),
-    ("factory-operations", "dltndn-personal-project/smart-factory-operations", "FACTORY_OPERATIONS_REV"),
+    ("factory-simulator", "smart-factory-study/smart-factory-simulator", "FACTORY_SIMULATOR_REV"),
+    ("predictive-maintenance", "smart-factory-study/smart-factory-pdm", "PREDICTIVE_MAINTENANCE_REV"),
+    ("vision-inspection", "smart-factory-study/smart-factory-vision-inspection", "VISION_INSPECTION_REV"),
+    ("factory-operations", "smart-factory-study/smart-factory-operations", "FACTORY_OPERATIONS_REV"),
 )
 
 # R-4: 조합에 넣지 않는 Infra 이미지 (compose.yaml의 고정 태그가 기준).

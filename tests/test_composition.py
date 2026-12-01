@@ -6,7 +6,7 @@ import pytest
 from sf_integration import composition as cm
 
 CONTRACT = "cb6dc3cc6900e9f129b2a06688c5e5e5f75fd0b8"
-SHARED_REPO = "dltndn-personal-project/smart-factory-shared-repository"
+SHARED_REPO = "smart-factory-study/smart-factory-shared-repository"
 SHARED_CONFIG = {
     "repository": SHARED_REPO,
     "component": "integration",
@@ -20,10 +20,10 @@ def valid():
     return {
         "shared_contract": {"repository": SHARED_REPO, "revision": CONTRACT},
         "components": [
-            {"name": "factory-simulator", "repository": "dltndn-personal-project/smart-factory-simulator", "revision": REVS[0]},
-            {"name": "predictive-maintenance", "repository": "dltndn-personal-project/smart-factory-pdm", "revision": REVS[1]},
-            {"name": "vision-inspection", "repository": "dltndn-personal-project/smart-factory-vision-inspection", "revision": REVS[2]},
-            {"name": "factory-operations", "repository": "dltndn-personal-project/smart-factory-operations", "revision": REVS[3]},
+            {"name": "factory-simulator", "repository": "smart-factory-study/smart-factory-simulator", "revision": REVS[0]},
+            {"name": "predictive-maintenance", "repository": "smart-factory-study/smart-factory-pdm", "revision": REVS[1]},
+            {"name": "vision-inspection", "repository": "smart-factory-study/smart-factory-vision-inspection", "revision": REVS[2]},
+            {"name": "factory-operations", "repository": "smart-factory-study/smart-factory-operations", "revision": REVS[3]},
         ],
     }
 
@@ -55,7 +55,7 @@ def _drop_one(c):
 
 
 def _wrong_repo(c):
-    c["components"][1]["repository"] = "dltndn-personal-project/smart-factory-predictive-maintenance"
+    c["components"][1]["repository"] = "smart-factory-study/smart-factory-predictive-maintenance"
 
 
 def _short_sha(c):
@@ -91,7 +91,7 @@ def _extra_key(c):
     [
         (_swap_order, "R-1", "in this order"),
         (_drop_one, "R-1", "in this order"),
-        (_wrong_repo, "R-1", "repository must be dltndn-personal-project/smart-factory-pdm"),
+        (_wrong_repo, "R-1", "repository must be smart-factory-study/smart-factory-pdm"),
         (_short_sha, "R-2", "not a full 40-hex commit SHA"),
         (_upper_sha, "R-2", "not a full 40-hex commit SHA"),
         (_digest, "R-2", "image digest"),
@@ -131,10 +131,10 @@ def test_composition_env_lines(tmp_path):
 def test_candidate_from_injected_gh(tmp_path, monkeypatch):
     calls = []
     answers = {
-        "repos/dltndn-personal-project/smart-factory-simulator/commits/main": REVS[0],
-        "repos/dltndn-personal-project/smart-factory-pdm/commits/main": REVS[1],
-        "repos/dltndn-personal-project/smart-factory-vision-inspection/commits/main": REVS[2],
-        "repos/dltndn-personal-project/smart-factory-operations/commits/main": REVS[3],
+        "repos/smart-factory-study/smart-factory-simulator/commits/main": REVS[0],
+        "repos/smart-factory-study/smart-factory-pdm/commits/main": REVS[1],
+        "repos/smart-factory-study/smart-factory-vision-inspection/commits/main": REVS[2],
+        "repos/smart-factory-study/smart-factory-operations/commits/main": REVS[3],
     }
 
     def fake_run(args):

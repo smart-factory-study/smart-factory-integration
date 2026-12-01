@@ -33,7 +33,7 @@
 | K-06 | Interface 안의 값 관계 | 4절 |
 | K-07 | Interface 사이의 보존·대응 | 5절 |
 | K-08 | Ground Truth 미포함 | 6절 |
-| K-09 | Image Reference 경로 | Product Created·Vision Result `image_path`가 `products/<product_id>.jpg`와 같다(상대 경로, `/`로 시작하지 않음, `..` 없음, 파일 이름이 점으로 시작하지 않음). Vision Result `gradcam_path`는 null(현재 범위) |
+| K-09 | Image Reference 경로 | Product Created·Vision Result `image_path`가 `products/<product_id>.jpg`와 같다(상대 경로, `/`로 시작하지 않음, `..` 없음, 파일 이름이 점으로 시작하지 않음). Vision Result `gradcam_path`는 null 또는 `gradcam/<product_id>.jpg` |
 | K-10 | 이미지·Ground Truth 기록 완료 | 받은 모든 Product Created에 대해: `/data/<image_path>`가 있고 JPEG 구조 확인(7절)을 통과하며 640 × 640이다. `/data/ground_truth/products.jsonl`의 `\n`으로 끝난 줄 중 같은 `product_id` 줄이 정확히 하나 있고, 그 줄의 `timestamp`·`image_path`가 Product Created와 같다. 확인은 구간 끝에 한다(이벤트 수신 "시점"의 원자성 자체는 simulator 자체 테스트가 근거, simulator C-04) |
 | K-11 | Conveyor Control 결과 | 받은 모든 Conveyor Control에 대해 2초 안에 Line Status `last_command.command_id`가 같고 `source == "mqtt"`, `result`가 `APPLIED`·`NO_CHANGE` 중 하나인 메시지가 온다(`REJECTED`면 실패) |
 | K-12 | 실행 정의 | `02-composition.md` 7절 S-3을 검증 실행에 쓴 조합으로 다시 확인한다: DB 연결 정보는 `factory-operations`에만, Image Storage 쓰기는 `factory-simulator`만, named volume, 호스트 노출은 `127.0.0.1`만 |
@@ -60,7 +60,7 @@
 |---|---|
 | PdM Result | `state`가 `health_index` 구간과 같다: 80~100 `NORMAL`, 60~79 `CAUTION`, 40~59 `WARNING`, 0~39 `CRITICAL`(Shared ARCHITECTURE 4.2). `window_start < timestamp`. `floor(100·(1 − anomaly_score)) − 1 ≤ health_index ≤ floor(100·(1 − anomaly_score)) + 1`(반올림 전 값으로 계산하므로 최대 1 차이) |
 | PdM Spectrum | 배열 6개의 길이가 모두 `floor(500 / freq_step_hz) + 1`이다 |
-| Vision Result | `defect`가 false면 `defect_type`이 null, true면 null이 아니다. 현재 범위(Shared ARCHITECTURE 4.3): `confidence`·`bbox`·`gradcam_path`가 null, `judgement_source`가 있으면 `PASS_THROUGH` |
+| Vision Result | `defect`가 false면 `defect_type`이 null, true면 null이 아니다. 모델 판정(Shared ARCHITECTURE 4.3): `defect`가 true면 `confidence`·`bbox`가 null이 아니고, false면 둘 다 null. `judgement_source`가 있으면 `YOLOV8`(통합 구성은 하위 호환 pass-through를 쓰지 않는다) |
 | Alarm Event | `previous_state`가 null이 아니면 심각도 순서(`NORMAL` < `CAUTION` < `WARNING` < `CRITICAL`)에서 `severity`보다 낮다 |
 | Line Status | `conveyor == "STOPPED"`이면 `motor_rpm == 0` |
 
@@ -80,7 +80,7 @@ Ground Truth 필드(Shared INTERFACES Ground Truth 표): `image_size`, `spawned_
 
 | Interface | 허용 |
 |---|---|
-| Vision Result | `defect`, `defect_type`(현재 범위 pass-through), `bbox`(Vision Result 자신의 필드. 현재 범위에서 null, K-06) |
+| Vision Result | `defect`, `defect_type`, `bbox`(Vision Result 자신의 필드. 모델 판정 값, K-06) |
 | Alarm Event | `severity`가 문자열일 때(Equipment State). 숫자면 Ground Truth `severity`이므로 실패 |
 | Line Status | `fault_level`(Dashboard·평가용 상태 필드) |
 | 나머지 다섯 Interface | 없음 |

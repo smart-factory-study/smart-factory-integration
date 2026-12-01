@@ -28,7 +28,7 @@
 
 ## 3. 과제 성능 기준 (Shared ARCHITECTURE 2절)
 
-Vision `mAP@0.5`, Vision `20 FPS`는 현재 범위 제외다(Shared 4.3). 아래 셋과 참고값 하나를 검증 실행에서 판정한다.
+Vision `mAP@0.5`, Vision `20 FPS`는 Vision이 별도 평가 데이터로 측정한다(Shared ISSUE-41b0b91f 채택 조건, vision-inspection `docs/MODEL.md`). 검증 실행의 제품 이미지는 fake renderer 회색 단색이라 여기서 재지 않는다. 아래 셋과 참고값 하나를 검증 실행에서 판정한다.
 
 ### 3.1 P-1 PdM Inference 100 ms (통합 환경)
 

@@ -196,9 +196,9 @@ def render_section(result):
         "(`06-verification.md` 3.4절)" % (
             _triple(p4.get("pdm_integration")), _triple(p4.get("vision")), _triple(p4.get("interlock_critical_to_stop")),
             _triple(p4.get("interlock_stop_to_stopped"))),
-        "- 제외 범위: Vision FPS·mAP@0.5(Shared 4.3 현재 범위), fake renderer 회색 이미지라 실제 렌더링 품질은 검증 대상 아님",
+        "- 제외 범위: Vision FPS·mAP@0.5(Vision 별도 평가, docs/MODEL.md), fake renderer 회색 이미지라 실제 렌더링 품질과 판정 정확도는 검증 대상 아님",
         "- 연관 Shared Issue: %s" % PLACEHOLDER_ISSUES,
-        "- 릴리스 판단: 사용 가능. 위 조합에서 Shared 2절 성능 기준(현재 범위)과 7절 흐름을 확인했다",
+        "- 릴리스 판단: 사용 가능. 위 조합에서 Shared 2절 성능 기준(P-1~P-4)과 7절 흐름을 확인했다",
         "- 실패 시 복구: %s" % PLACEHOLDER_RECOVERY,
         "",
     ]

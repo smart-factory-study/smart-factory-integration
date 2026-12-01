@@ -41,11 +41,28 @@ services:
   vision-inspection:
     build:
       context: ./.work/src/vision-inspection
+      args: {INSTALL_YOLO: "1", INSTALL_OPENVINO: "1"}
     image: "vision-inspection:${VISION_INSPECTION_REV:?run make fetch}"
     environment:
       MQTT_URL: mqtt://mosquitto:1883
       IMAGE_ROOT: /data
-    volumes: ["image-storage:/data:ro"]
+      VISION_MODEL_PATH: /models/best.pt
+      VISION_OPENVINO_PATH: /models/best_int8_openvino_model
+      YOLO_CONFIG_DIR: /tmp/ultralytics
+    volumes:
+      # Grad-CAM을 gradcam/에 쓴다(Shared INTERFACES Image Reference). 다른 디렉터리에는 쓰지 않는다.
+      - image-storage:/data
+      # 가중치는 저장소 밖에 둔다. 경로는 .env의 VISION_WEIGHTS·VISION_OPENVINO_MODEL (README 시연·검증 준비)
+      - type: bind
+        source: ${VISION_WEIGHTS:-./.work/models/best.pt}
+        target: /models/best.pt
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${VISION_OPENVINO_MODEL:-./.work/models/best_int8_openvino_model}
+        target: /models/best_int8_openvino_model
+        read_only: true
+        bind: {create_host_path: false}
     depends_on: [mosquitto]
   factory-operations:
     build:

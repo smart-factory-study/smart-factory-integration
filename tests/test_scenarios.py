@@ -61,11 +61,12 @@ class Timeline:
         return self.add(t, "factory/product/created", {
             "schema_version": 1, "product_id": pid, "timestamp": iso(ts_ms), "image_path": "products/%s.jpg" % pid})
 
-    def vr(self, t, pid, ts_ms=0, defect=False, defect_type=None):
+    def vr(self, t, pid, ts_ms=0, defect=False, defect_type=None, source="YOLOV8"):
         return self.add(t, "factory/vision/result", {
             "schema_version": 1, "product_id": pid, "timestamp": iso(ts_ms), "defect": defect, "defect_type": defect_type,
-            "confidence": None, "bbox": None, "image_path": "products/%s.jpg" % pid, "gradcam_path": None,
-            "judgement_source": "PASS_THROUGH"})
+            "confidence": 0.75 if defect else None, "bbox": [10, 20, 30, 40] if defect else None,
+            "image_path": "products/%s.jpg" % pid, "gradcam_path": "gradcam/%s.jpg" % pid,
+            "judgement_source": source})
 
 
 def http(status, t_sent, t_mono, body=None):
@@ -219,17 +220,21 @@ def test_e2_vision_deadline():
     tl.vr(300.5, "P-00000002")
     c = scenarios.e2_4(tl.msgs, phase=(299, 320))
     assert c.passed and c.measured["products"] == 2 and c.measured["max_s"] == 0.5
-    # E2.5 pass-through
+    # E2.5 모델 판정: 정답과 다른 값은 실패가 아니라 measured에만 남는다
     tl = Timeline()
     tl.vr(300, "P-00000001", defect=True, defect_type="scratch")
     tl.vr(301, "P-00000002")
     gt = "".join(json.dumps({"product_id": p, "defect": d, "defect_type": t}) + "\n"
                  for p, d, t in (("P-00000001", True, "scratch"), ("P-00000002", False, None)))
     c = scenarios.e2_5(tl.msgs, ids(2), gt)
-    assert c.passed and c.measured["defects"] == 1
-    gt_bad = gt.replace('"scratch"', '"dent"')
-    assert not scenarios.e2_5(tl.msgs, ids(2), gt_bad).passed
+    assert c.passed and c.measured == {"defects": 1, "ground_truth_agree": 2}
+    c = scenarios.e2_5(tl.msgs, ids(2), gt.replace('"scratch"', '"dent"'))
+    assert c.passed and c.measured["ground_truth_agree"] == 1
     assert not scenarios.e2_5(tl.msgs, ids(2), gt.split("\n")[0] + "\n").passed
+    tl_pt = Timeline()
+    tl_pt.vr(300, "P-00000001", defect=True, defect_type="scratch", source="PASS_THROUGH")
+    tl_pt.vr(301, "P-00000002")
+    assert not scenarios.e2_5(tl_pt.msgs, ids(2), gt).passed  # 통합 구성은 pass-through를 쓰지 않는다
     assert not scenarios.e2_5(tl.msgs, ids(3), gt + json.dumps({"product_id": "P-00000003", "defect": False,
                                                                 "defect_type": None}) + "\n").passed
 
@@ -290,10 +295,10 @@ def test_e2_db_rows():
     tl.vr(300.5, "P-00000002", ts_ms=9000)
     product_rows = [{"product_id": "P-00000001"}, {"product_id": "P-00000002"}]
     insp = [{"product_id": "P-00000001", "ts": iso(8000), "image_path": "products/P-00000001.jpg", "defect": True,
-             "defect_type": "dent", "confidence": None, "bbox": None, "judgement_source": "PASS_THROUGH",
-             "health_index_at_time": 48, "pdm_ts": iso(5000)},
+             "defect_type": "dent", "confidence": 0.75 + 3e-8, "bbox": [10, 20, 30, 40], "judgement_source": "YOLOV8",
+             "health_index_at_time": 48, "pdm_ts": iso(5000)},  # confidence: DB real 반올림은 허용
             {"product_id": "P-00000002", "ts": iso(9000), "image_path": "products/P-00000002.jpg", "defect": False,
-             "defect_type": None, "confidence": None, "bbox": None, "judgement_source": "PASS_THROUGH",
+             "defect_type": None, "confidence": None, "bbox": None, "judgement_source": "YOLOV8",
              "health_index_at_time": 48, "pdm_ts": iso(5000)}]
     assert scenarios.e2_6(tl.msgs, ids(2), product_rows, insp).passed
     assert not scenarios.e2_6(tl.msgs, ids(2), product_rows[:1], insp).passed

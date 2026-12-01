@@ -7,9 +7,10 @@ Smart Factory System의 Shared Infrastructure 실행 정의와 Component 조합�
 ## 필요한 것
 
 - Docker Desktop 실행(Docker 28, Compose v2). VM 메모리 약 3.8 GiB로 여섯 컨테이너가 돈다. 부족하면(`OOMKilled`) 사람이 늘린다(`docs/spec/HUMAN.md`).
-- `gh auth login`. 네 Component 저장소가 private이라 `gh auth git-credential`로 clone한다.
+- `gh auth login`. 네 Component 저장소(`smart-factory-study` 조직)가 private이라 `gh auth git-credential`로 clone한다.
 - Python 3.12(`make venv`가 버전을 확인한다), GNU Make. 첫 `make venv`와 첫 이미지 빌드에 인터넷.
 - 호스트에 `mosquitto`·`psql`은 없어도 된다(컨테이너 안의 것을 쓴다).
+- Vision 가중치 두 개(PyTorch `best.pt`, OpenVINO INT8 폴더). 저장소에 넣지 않으므로 `.env`의 `VISION_WEIGHTS`·`VISION_OPENVINO_MODEL`에 경로를 적거나 `.work/models/`에 둔다(`.env.example`). 학습·평가 기록은 vision-inspection `docs/MODEL.md`.
 
 ## 명령
 

@@ -37,7 +37,7 @@ def test_fixtures_match_generator(tmp_path):
 
 
 def test_shared_examples_pass(examples):
-    """Shared cb6dc3c 예시 여덟 개가 메시지 단위 K-02~K-06, K-08, K-09를 통과하고, 한 스트림으로 받으면 K-01~K-09가 통과한다."""
+    """Shared f338175 예시 여덟 개가 메시지 단위 K-02~K-06, K-08, K-09를 통과하고, 한 스트림으로 받으면 K-01~K-09가 통과한다."""
     for name in SHARED_NAMES:
         problems = contract.message_problems(TOPIC_OF[name], examples[name])
         assert problems == [], (name, problems)
@@ -258,9 +258,15 @@ def test_pdm_state_boundaries():
     vr = shared_examples()["vision_result"]
     assert "K-06" in kids(TOPIC_OF["vision_result"], dict(vr, defect=False))
     assert "K-06" in kids(TOPIC_OF["vision_result"], dict(vr, defect_type=None))
-    assert "K-06" in kids(TOPIC_OF["vision_result"], dict(vr, confidence=0.9))
+    assert "K-06" in kids(TOPIC_OF["vision_result"], dict(vr, confidence=None))
+    assert "K-06" in kids(TOPIC_OF["vision_result"], dict(vr, bbox=None))
     assert "K-06" in kids(TOPIC_OF["vision_result"], dict(vr, judgement_source="MODEL"))
-    assert kids(TOPIC_OF["vision_result"], dict(vr, defect=False, defect_type=None)) == set()
+    assert "K-06" in kids(TOPIC_OF["vision_result"], dict(vr, judgement_source="PASS_THROUGH"))  # 통합 구성은 모델 판정
+    normal = dict(vr, defect=False, defect_type=None, confidence=None, bbox=None)
+    assert kids(TOPIC_OF["vision_result"], normal) == set()
+    assert "K-06" in kids(TOPIC_OF["vision_result"], dict(normal, confidence=0.3))
+    assert kids(TOPIC_OF["vision_result"], dict(normal, gradcam_path=None)) == set()  # Grad-CAM 실패
+    assert "K-09" in kids(TOPIC_OF["vision_result"], dict(vr, gradcam_path="gradcam/P-00000999.jpg"))
 
 
 # ---------------------------------------------------------------- K-07
@@ -402,7 +408,7 @@ def test_runtime_definition_reuses_static():
     c = contract.check_runtime_definition(ok_config)
     assert c.id == "K-12" and c.passed, c
     bad = copy.deepcopy(ok_config)
-    bad["services"]["vision-inspection"]["volumes"] = [{"type": "volume", "source": "image-storage", "target": "/data"}]
+    bad["services"]["factory-operations"]["volumes"] = [{"type": "volume", "source": "image-storage", "target": "/data"}]
     assert not contract.check_runtime_definition(bad).passed
     assert not contract.check_runtime_definition(None).passed
 

@@ -18,24 +18,24 @@
 
 | `name` (Shared 19절) | `repository` |
 |---|---|
-| `factory-simulator` | `dltndn-personal-project/smart-factory-simulator` |
-| `predictive-maintenance` | `dltndn-personal-project/smart-factory-pdm` |
-| `vision-inspection` | `dltndn-personal-project/smart-factory-vision-inspection` |
-| `factory-operations` | `dltndn-personal-project/smart-factory-operations` |
+| `factory-simulator` | `smart-factory-study/smart-factory-simulator` |
+| `predictive-maintenance` | `smart-factory-study/smart-factory-pdm` |
+| `vision-inspection` | `smart-factory-study/smart-factory-vision-inspection` |
+| `factory-operations` | `smart-factory-study/smart-factory-operations` |
 
 예:
 
 ```json
 {
   "shared_contract": {
-    "repository": "dltndn-personal-project/smart-factory-shared-repository",
-    "revision": "cb6dc3cc6900e9f129b2a06688c5e5e5f75fd0b8"
+    "repository": "smart-factory-study/smart-factory-shared-repository",
+    "revision": "f33817571b377dfeeb843d5d5dc49f5f4a55b3ea"
   },
   "components": [
-    {"name": "factory-simulator", "repository": "dltndn-personal-project/smart-factory-simulator", "revision": "<40자리>"},
-    {"name": "predictive-maintenance", "repository": "dltndn-personal-project/smart-factory-pdm", "revision": "<40자리>"},
-    {"name": "vision-inspection", "repository": "dltndn-personal-project/smart-factory-vision-inspection", "revision": "<40자리>"},
-    {"name": "factory-operations", "repository": "dltndn-personal-project/smart-factory-operations", "revision": "<40자리>"}
+    {"name": "factory-simulator", "repository": "smart-factory-study/smart-factory-simulator", "revision": "<40자리>"},
+    {"name": "predictive-maintenance", "repository": "smart-factory-study/smart-factory-pdm", "revision": "<40자리>"},
+    {"name": "vision-inspection", "repository": "smart-factory-study/smart-factory-vision-inspection", "revision": "<40자리>"},
+    {"name": "factory-operations", "repository": "smart-factory-study/smart-factory-operations", "revision": "<40자리>"}
   ]
 }
 ```
@@ -94,9 +94,9 @@ make e2e-functional COMPOSITION=.work/composition.candidate.json
 - 실행 명령: `make e2e` (<started_at> ~ <finished_at>, 로그 `.work/runs/<run_id>/`는 commit하지 않음)
 - 결과: 계약 K <통과>/<전체>, E2E-1·2·3 통과, P-1 최댓값 <ms> ms(<count>개), P-2 F1 <값>, P-3 최댓값 <s>초(r_max <s>초)
 - P-4 참고(판정 없음, p50/p95/max ms): PdM 통합 지연 <p50>/<p95>/<max>, Vision 지연 <p50>/<p95>/<max>, Interlock 지연 CRITICAL→STOP <p50>/<p95>/<max>·STOP→STOPPED <p50>/<p95>/<max>(`06-verification.md` 3.4절)
-- 제외 범위: Vision FPS·mAP@0.5(Shared 4.3 현재 범위), fake renderer 회색 이미지라 실제 렌더링 품질은 검증 대상 아님
+- 제외 범위: Vision FPS·mAP@0.5(Vision 별도 평가, docs/MODEL.md), fake renderer 회색 이미지라 실제 렌더링 품질과 판정 정확도는 검증 대상 아님
 - 연관 Shared Issue: <ID 목록 또는 없음>
-- 릴리스 판단: 사용 가능. 위 조합에서 Shared 2절 성능 기준(현재 범위)과 7절 흐름을 확인했다
+- 릴리스 판단: 사용 가능. 위 조합에서 Shared 2절 성능 기준(P-1~P-4)과 7절 흐름을 확인했다
 - 실패 시 복구: <직전 검증 조합의 integration commit과 run_id, 첫 조합이면 "없음(첫 검증 조합)">
 ```
 

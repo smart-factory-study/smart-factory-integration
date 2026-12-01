@@ -1,6 +1,6 @@
 {
-  "repository": "dltndn-personal-project/smart-factory-shared-repository",
+  "repository": "smart-factory-study/smart-factory-shared-repository",
   "component": "integration",
-  "contract_ref": "cb6dc3cc6900e9f129b2a06688c5e5e5f75fd0b8",
+  "contract_ref": "f33817571b377dfeeb843d5d5dc49f5f4a55b3ea",
   "process_ref": "6bcd2aad8e374a7e96f816051585a49cb5e30f86"
 }

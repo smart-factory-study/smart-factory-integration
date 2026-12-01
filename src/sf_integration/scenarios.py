@@ -33,6 +33,7 @@ E2_RENDER_TIMEOUT_S = 90.0
 E2_PC_AFTER_RENDER_S = 2.0
 VISION_S = 2.0              # E2.4
 PDM_AT_TIME_S = 5.0         # E2.6 pdm_timestamp_at_time 범위
+CONFIDENCE_TOL = 1e-6       # E2.6 DB confidence(real, 단정밀도)와 Vision Result 값의 차이
 WARNING_PR_S = 5.0          # E2.7 LS6 뒤 W
 ALARM_S = 2.0               # E2.7, E3.3
 CRITICAL_PR_S = 5.0         # E3.2
@@ -50,7 +51,7 @@ STEPS = {
           ("E1.3", "PdM Spectrum count"), ("E1.4", "DB sensor_chunk"), ("E1.5", "DB equipment_state")),
     "B": (("E2.1", "fault level 6 applied"), ("E2.2", "fake renderer 20 products"),
           ("E2.3", "Product Created for each product"), ("E2.4", "Vision Result within 2 s"),
-          ("E2.5", "Vision Result pass-through matches ground truth"), ("E2.6", "DB product and inspection"),
+          ("E2.5", "Vision Result model judgement"), ("E2.6", "DB product and inspection"),
           ("E2.7", "WARNING alarm"), ("E2.8", "DB alarm WARNING")),
     "C": (("E3.1", "fault level 10 applied"), ("E3.2", "CRITICAL PdM Result"), ("E3.3", "CRITICAL alarm"),
           ("E3.4", "interlock STOP"), ("E3.5", "line stopped by the STOP"), ("E3.6", "no PdM output while stopped"),
@@ -389,20 +390,24 @@ def ground_truth_rows(text):
 
 
 def e2_5(msgs, product_ids, ground_truth):
+    """모델 판정이므로 값을 비교하지 않는다(Shared ISSUE-41b0b91f). fake renderer 이미지는 회색 단색이라
+    정답과의 일치는 판정 기준이 아니고 `measured`에만 둔다. 정확도는 Vision의 별도 평가(mAP@0.5)가 맡는다."""
     gt = ground_truth_rows(ground_truth)
     vr = {m.parsed.get("product_id"): m for m in visions(msgs)}
-    problems, defects = [], 0
+    problems, defects, agree = [], 0, 0
     for pid in product_ids:
         v, row = vr.get(pid), gt.get(pid)
         if v is None or row is None:
             problems.append("%s: %s" % (pid, "no Vision Result" if v is None else "no ground truth line"))
             continue
-        for k in ("defect", "defect_type"):
-            if v.parsed.get(k) != row.get(k) or type(v.parsed.get(k)) is not type(row.get(k)):
-                problems.append("%s %s: Vision %r, ground truth %r" % (pid, k, v.parsed.get(k), row.get(k)))
+        if v.parsed.get("judgement_source") != contract.JUDGEMENT_SOURCE:
+            problems.append("%s: judgement_source %r" % (pid, v.parsed.get("judgement_source")))
         if v.parsed.get("defect") is True:
             defects += 1
-    return check("E2.5", not problems, _limit(problems) or "%d match ground truth" % len(product_ids), {"defects": defects})
+        if v.parsed.get("defect") == row.get("defect") and v.parsed.get("defect_type") == row.get("defect_type"):
+            agree += 1
+    return check("E2.5", not problems, _limit(problems) or "%d judged by %s" % (len(product_ids), contract.JUDGEMENT_SOURCE),
+                 {"defects": defects, "ground_truth_agree": agree})
 
 
 def e2_6(msgs, product_ids, product_rows, inspection_rows):
@@ -427,13 +432,13 @@ def e2_6(msgs, product_ids, product_rows, inspection_rows):
         if v is None:
             problems.append("%s: no Vision Result to compare" % pid)
             continue
-        for col, key in (("ts", "timestamp"), ("image_path", "image_path"), ("defect", "defect"), ("defect_type", "defect_type")):
+        for col, key in (("ts", "timestamp"), ("image_path", "image_path"), ("defect", "defect"), ("defect_type", "defect_type"),
+                         ("bbox", "bbox"), ("judgement_source", "judgement_source")):
             if r.get(col) != v.parsed.get(key):
                 problems.append("%s %s: DB %r, Vision %r" % (pid, key, r.get(col), v.parsed.get(key)))
-        if r.get("confidence") is not None or r.get("bbox") is not None:
-            problems.append("%s: confidence/bbox not null" % pid)
-        if r.get("judgement_source") != "PASS_THROUGH":
-            problems.append("%s: judgement_source %r" % (pid, r.get("judgement_source")))
+        dc, vc = r.get("confidence"), v.parsed.get("confidence")
+        if (dc is None) != (vc is None) or (dc is not None and abs(dc - vc) > CONFIDENCE_TOL):
+            problems.append("%s confidence: DB %r, Vision %r" % (pid, dc, vc))
         hi = r.get("health_index_at_time")
         if hi is None:
             problems.append("%s: health_index_at_time is null" % pid)

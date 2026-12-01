@@ -12,7 +12,7 @@ from sf_integration.contract import CONTRACT_REF
 from sf_integration.report import Check
 
 COMP = {
-    "shared_contract": {"repository": "dltndn-personal-project/smart-factory-shared-repository", "revision": CONTRACT_REF},
+    "shared_contract": {"repository": "smart-factory-study/smart-factory-shared-repository", "revision": CONTRACT_REF},
     "components": [
         {"name": name, "repository": repo, "revision": ch * 40}
         for (name, repo, _), ch in zip(composition.COMPONENTS, "abcd")

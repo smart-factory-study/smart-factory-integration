@@ -25,12 +25,14 @@ EXPECTED_ENV = {
     "db": {"POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB"},
     "factory-simulator": {"MQTT_URL", "IMAGE_ROOT"},
     "predictive-maintenance": {"MQTT_URL"},
-    "vision-inspection": {"MQTT_URL", "IMAGE_ROOT"},
+    "vision-inspection": {"MQTT_URL", "IMAGE_ROOT", "VISION_MODEL_PATH", "VISION_OPENVINO_PATH", "YOLO_CONFIG_DIR"},
     "factory-operations": {"MQTT_URL", "DATABASE_URL", "IMAGE_ROOT"},
 }
 IMAGE_VOLUME = "image-storage"
 IMAGE_TARGET = "/data"
 IMAGE_WRITER = "factory-simulator"
+# Shared INTERFACES Image Reference: vision-inspection은 gradcam/에만 쓴다(디렉터리 제한은 Component 동작)
+IMAGE_WRITERS = (IMAGE_WRITER, "vision-inspection")
 HOST_IP = "127.0.0.1"
 
 PLACEHOLDER_RE = re.compile(r"<[^<>\n]+>")
@@ -108,11 +110,11 @@ def runtime_definition_reasons(config):
                                    % (name, source, target, kind, IMAGE_VOLUME))
                     continue
                 writable = not vol.get("read_only", False)
-                if name == IMAGE_WRITER and not writable:
+                if name in IMAGE_WRITERS and not writable:
                     reasons.append("%s must mount %s writable" % (name, IMAGE_VOLUME))
-                if name != IMAGE_WRITER and writable:
+                if name not in IMAGE_WRITERS and writable:
                     reasons.append("%s mounts %s writable; only %s may write (read_only: true required)"
-                                   % (name, IMAGE_VOLUME, IMAGE_WRITER))
+                                   % (name, IMAGE_VOLUME, ", ".join(IMAGE_WRITERS)))
         for port in svc.get("ports") or []:
             if port.get("host_ip") != HOST_IP:
                 reasons.append("%s publishes %s:%s on host_ip %r; only %s is allowed"

@@ -1,28 +1,28 @@
 {
   "shared_contract": {
-    "repository": "dltndn-personal-project/smart-factory-shared-repository",
-    "revision": "cb6dc3cc6900e9f129b2a06688c5e5e5f75fd0b8"
+    "repository": "smart-factory-study/smart-factory-shared-repository",
+    "revision": "f33817571b377dfeeb843d5d5dc49f5f4a55b3ea"
   },
   "components": [
     {
       "name": "factory-simulator",
-      "repository": "dltndn-personal-project/smart-factory-simulator",
-      "revision": "ee5654d6e2901572d47314d7f75a91e3a326c0b1"
+      "repository": "smart-factory-study/smart-factory-simulator",
+      "revision": "9357f752a62ac0b0d9753a0090bac8339d5f543e"
     },
     {
       "name": "predictive-maintenance",
-      "repository": "dltndn-personal-project/smart-factory-pdm",
+      "repository": "smart-factory-study/smart-factory-pdm",
       "revision": "6d11b6f3f2e723b4fe5ccac9cca778bdf16767f0"
     },
     {
       "name": "vision-inspection",
-      "repository": "dltndn-personal-project/smart-factory-vision-inspection",
-      "revision": "371f34899750b9bce57c1c68993de50dadf9fcd7"
+      "repository": "smart-factory-study/smart-factory-vision-inspection",
+      "revision": "817e204254c865eaec9a8fcc09dc72434c2bf79a"
     },
     {
       "name": "factory-operations",
-      "repository": "dltndn-personal-project/smart-factory-operations",
-      "revision": "e05b308127d1dc1ee4060c5ad65b7b387707696c"
+      "repository": "smart-factory-study/smart-factory-operations",
+      "revision": "e71b62f150daa54384338c754e28102b5cd10d5a"
     }
   ]
 }

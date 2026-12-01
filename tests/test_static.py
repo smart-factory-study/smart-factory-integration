@@ -5,7 +5,7 @@ import subprocess
 from sf_integration import static
 from sf_integration.contract import CONTRACT_REF
 
-SHARED_REPO = "dltndn-personal-project/smart-factory-shared-repository"
+SHARED_REPO = "smart-factory-study/smart-factory-shared-repository"
 REVS = ["1" * 40, "2" * 40, "3" * 40, "4" * 40]
 INTEGRATION_COMMIT = "a" * 40
 
@@ -42,8 +42,10 @@ CONFIG = {
         },
         "predictive-maintenance": {"environment": {"MQTT_URL": "mqtt://mosquitto:1883"}},
         "vision-inspection": {
-            "environment": {"IMAGE_ROOT": "/data", "MQTT_URL": "mqtt://mosquitto:1883"},
-            "volumes": [image_vol(True)],
+            "environment": {"IMAGE_ROOT": "/data", "MQTT_URL": "mqtt://mosquitto:1883", "VISION_MODEL_PATH": "/models/best.pt",
+                            "VISION_OPENVINO_PATH": "/models/best_int8_openvino_model", "YOLO_CONFIG_DIR": "/tmp/ultralytics"},
+            "volumes": [image_vol(False),
+                        {"type": "bind", "source": "/r/.work/models/best.pt", "target": "/models/best.pt", "read_only": True}],
         },
         "factory-operations": {
             "environment": {"DATABASE_URL": "postgresql://factory:factory@db:5432/factory", "IMAGE_ROOT": "/data",
@@ -114,7 +116,9 @@ def _violate(fn):
 def test_runtime_definition_violations_fail():
     assert static.runtime_definition_reasons(CONFIG) == []
     cases = {
-        "vision write mount": (lambda s: s["vision-inspection"]["volumes"][0].pop("read_only"), "only factory-simulator may write"),
+        "operations write mount": (lambda s: s["factory-operations"]["volumes"][0].pop("read_only"),
+                                   "only factory-simulator, vision-inspection may write"),
+        "vision read only": (lambda s: s["vision-inspection"]["volumes"][0].update(read_only=True), "vision-inspection must mount image-storage writable"),
         "DATABASE_URL elsewhere": (lambda s: s["predictive-maintenance"]["environment"].update(DATABASE_URL="postgresql://x"),
                                    "predictive-maintenance environment variables"),
         "0.0.0.0 port": (lambda s: s["factory-simulator"]["ports"][0].update(host_ip="0.0.0.0"), "host_ip '0.0.0.0'"),
@@ -130,7 +134,7 @@ def test_runtime_definition_violations_fail():
     c = copy.deepcopy(CONFIG)
     c["volumes"]["image-storage"]["driver_opts"] = {"type": "none", "o": "bind", "device": "/tmp/x"}
     assert any("plain named volume" in r for r in static.runtime_definition_reasons(c))
-    s3 = static.check_runtime_definition(_violate(lambda s: s["vision-inspection"]["volumes"][0].pop("read_only")))
+    s3 = static.check_runtime_definition(_violate(lambda s: s["factory-operations"]["volumes"][0].pop("read_only")))
     assert s3.id == "S-3" and not s3.passed
 
 
@@ -139,7 +143,7 @@ def composition_doc():
              ("vision-inspection", "smart-factory-vision-inspection"), ("factory-operations", "smart-factory-operations")]
     return {
         "shared_contract": {"repository": SHARED_REPO, "revision": CONTRACT_REF},
-        "components": [{"name": n, "repository": "dltndn-personal-project/" + r, "revision": rev}
+        "components": [{"name": n, "repository": "smart-factory-study/" + r, "revision": rev}
                        for (n, r), rev in zip(names, REVS)],
     }
 
