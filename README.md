@@ -10,7 +10,14 @@ Smart Factory System의 Shared Infrastructure 실행 정의와 Component 조합�
 - `gh auth login`. 네 Component 저장소(`smart-factory-study` 조직)가 private이라 `gh auth git-credential`로 clone한다.
 - Python 3.12(`make venv`가 버전을 확인한다), GNU Make. 첫 `make venv`와 첫 이미지 빌드에 인터넷.
 - 호스트에 `mosquitto`·`psql`은 없어도 된다(컨테이너 안의 것을 쓴다).
-- Vision 가중치 두 개(PyTorch `best.pt`, OpenVINO INT8 폴더). 저장소에 넣지 않으므로 `.env`의 `VISION_WEIGHTS`·`VISION_OPENVINO_MODEL`에 경로를 적거나 `.work/models/`에 둔다(`.env.example`). 학습·평가 기록은 vision-inspection `docs/MODEL.md`.
+- Vision 가중치 두 개(PyTorch `best.pt`, OpenVINO INT8 폴더). 저장소에는 없고 vision-inspection 릴리스 [`model-threejs-adaptation-v1`](https://github.com/smart-factory-study/smart-factory-vision-inspection/releases/tag/model-threejs-adaptation-v1)에 있다. 이 저장소 루트에서 받아 `.work/models/`에 풀면 `.env` 없이 쓰인다(다른 위치면 `.env`의 `VISION_WEIGHTS`·`VISION_OPENVINO_MODEL`, `.env.example`). 학습·평가 기록은 vision-inspection `docs/MODEL.md`.
+
+  ```powershell
+  gh release download model-threejs-adaptation-v1 -R smart-factory-study/smart-factory-vision-inspection -p "*.zip" -D .work
+  Expand-Archive .work/vision-model-threejs-adaptation-v1.zip -DestinationPath .work/models -Force
+  ```
+
+  macOS·Linux는 두 번째 줄 대신 `unzip -o .work/vision-model-threejs-adaptation-v1.zip -d .work/models`.
 
 ## 명령
 
